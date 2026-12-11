@@ -5,11 +5,16 @@ spring:
     # Đọc biến kết nối từ backend/.env nếu có (file này không commit).
     import: optional:file:.env[.properties]
 
-# Dữ liệu nằm trên oracleapex.com, gọi qua REST API ORDS (database/04_ords_api.sql).
+# Dữ liệu nằm trên oracleapex.com, gọi qua REST API ORDS (database/05_ords_api.sql).
 ords:
   base-url: ${ORDS_BASE_URL:}
   client-id: ${ORDS_CLIENT_ID:}
   client-secret: ${ORDS_CLIENT_SECRET:}
+
+# Tạo tài khoản quản trị đầu tiên lúc khởi động nếu chưa có (security/AdminBootstrap).
+bootstrap-admin:
+  username: ${BOOTSTRAP_ADMIN_USERNAME:}
+  password: ${BOOTSTRAP_ADMIN_PASSWORD:}
 
 server:
   port: ${SERVER_PORT:8080}

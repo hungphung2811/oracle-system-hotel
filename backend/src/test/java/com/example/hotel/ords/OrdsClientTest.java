@@ -79,6 +79,7 @@ class OrdsClientTest {
 		server.expect(requestTo(BASE + "/hotel/bookings"))
 				.andExpect(method(HttpMethod.POST))
 				.andExpect(content().json("{\"room_id\":5}"))
+				.andExpect(header("Content-Length", "13"))
 				.andRespond(withStatus(HttpStatus.CREATED).contentType(MediaType.APPLICATION_JSON)
 						.body("{\"booking_id\":123}"));
 
@@ -115,6 +116,26 @@ class OrdsClientTest {
 
 		assertThat(client.get(new ParameterizedTypeReference<Items<TypeRow>>() {
 		}, "/services").items()).isEqualTo(List.of());
+		server.verify();
+	}
+
+	@Test
+	void putVaDeleteKhongCanBodyTraVe() {
+		expectToken("1");
+		server.expect(requestTo(BASE + "/hotel/rooms/9"))
+				.andExpect(method(HttpMethod.PUT))
+				.andExpect(content().json("{\"room_no\":\"501\",\"room_status\":\"MAINTENANCE\"}"))
+				.andRespond(withSuccess());
+		server.expect(requestTo(BASE + "/hotel/rooms/9"))
+				.andExpect(method(HttpMethod.DELETE))
+				.andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON).body("""
+						{"error_code":-2292,"error_message":"ORA-02292: integrity constraint violated"}"""));
+
+		record RoomInput(String roomNo, String roomStatus) {
+		}
+		client.put(new RoomInput("501", "MAINTENANCE"), "/rooms/{id}", 9);
+		assertThatThrownBy(() -> client.delete("/rooms/{id}", 9))
+				.isInstanceOfSatisfying(OrdsException.class, e -> assertThat(e.oraCode()).isEqualTo(2292));
 		server.verify();
 	}
 

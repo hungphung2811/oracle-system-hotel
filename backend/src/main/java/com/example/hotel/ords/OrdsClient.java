@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -75,25 +76,39 @@ public class OrdsClient {
 	}
 
 	public <T> T post(Object body, Class<T> type, String path, Object... uriVars) {
-		return withToken(() -> http.post()
-				.uri(props.moduleUrl() + path, uriVars)
-				.headers(this::authorize)
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(body)
-				.retrieve()
-				.onStatus(HttpStatusCode::isError, OrdsClient::raise)
-				.body(type));
+		return send(HttpMethod.POST, body, type, path, uriVars);
 	}
 
 	public void post(Object body, String path, Object... uriVars) {
-		withToken(() -> http.post()
-				.uri(props.moduleUrl() + path, uriVars)
-				.headers(this::authorize)
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(body)
-				.retrieve()
-				.onStatus(HttpStatusCode::isError, OrdsClient::raise)
-				.toBodilessEntity());
+		send(HttpMethod.POST, body, null, path, uriVars);
+	}
+
+	public void put(Object body, String path, Object... uriVars) {
+		send(HttpMethod.PUT, body, null, path, uriVars);
+	}
+
+	public void delete(String path, Object... uriVars) {
+		send(HttpMethod.DELETE, null, null, path, uriVars);
+	}
+
+	/** Gửi request ghi. type = null khi không cần đọc body trả về. */
+	private <T> T send(HttpMethod method, Object body, Class<T> type, String path, Object... uriVars) {
+		return withToken(() -> {
+			RestClient.RequestBodySpec req = http.method(method)
+					.uri(props.moduleUrl() + path, uriVars)
+					.headers(this::authorize);
+			if (body != null) {
+				// Gửi sẵn mảng byte để request có Content-Length, không dùng Transfer-Encoding: chunked.
+				byte[] json = MAPPER.writeValueAsBytes(body);
+				req.contentType(MediaType.APPLICATION_JSON).contentLength(json.length).body(out -> out.write(json));
+			}
+			RestClient.ResponseSpec res = req.retrieve().onStatus(HttpStatusCode::isError, OrdsClient::raise);
+			if (type == null) {
+				res.toBodilessEntity();
+				return null;
+			}
+			return res.body(type);
+		});
 	}
 
 	private <T> T withToken(Supplier<T> call) {

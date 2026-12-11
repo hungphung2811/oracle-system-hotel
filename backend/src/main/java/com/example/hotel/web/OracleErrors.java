@@ -20,9 +20,20 @@ final class OracleErrors {
 		};
 	}
 
+	/** Câu thông báo cho lỗi ràng buộc, theo mã ORA. */
+	static String constraintMessage(int errorCode) {
+		return switch (errorCode) {
+			case 1 -> "Giá trị đã tồn tại (trùng tên, số phòng, số điện thoại, CCCD hoặc tên đăng nhập)";
+			case 2291 -> "Dữ liệu tham chiếu không tồn tại";
+			case 2292 -> "Không xoá được vì bản ghi đang được dùng (ví dụ phòng đã có booking)";
+			case 1400 -> "Thiếu dữ liệu bắt buộc";
+			default -> "Dữ liệu không hợp lệ theo ràng buộc của bảng";
+		};
+	}
+
 	static HttpStatus status(int errorCode) {
 		return switch (errorCode) {
-			case 20003, 20005, 20012 -> HttpStatus.NOT_FOUND;
+			case 20003, 20005, 20012, 20020 -> HttpStatus.NOT_FOUND;
 			case 20013 -> HttpStatus.BAD_REQUEST;
 			case 20002, 20004, 20010, 20011 -> HttpStatus.CONFLICT;
 			default -> HttpStatus.BAD_REQUEST;

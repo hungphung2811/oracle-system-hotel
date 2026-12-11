@@ -12,7 +12,7 @@ import com.example.hotel.ords.OrdsClient;
 import com.example.hotel.ords.OrdsClient.Items;
 import com.example.hotel.ords.OrdsException;
 
-/** Đọc và ghi dữ liệu qua module ORDS "hotel". Tên trường khớp tên cột trong database/04_ords_api.sql. */
+/** Đọc và ghi dữ liệu qua module ORDS "hotel". Tên trường khớp tên cột trong database/05_ords_api.sql. */
 @Component
 public class HotelStore {
 

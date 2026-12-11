@@ -3,7 +3,7 @@ package com.example.hotel.ords;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Kết nối tới REST API ORDS định nghĩa trong database/04_ords_api.sql.
+ * Kết nối tới REST API ORDS định nghĩa trong database/05_ords_api.sql.
  *
  * @param baseUrl      URL ORDS của schema, ví dụ https://oracleapex.com/ords/my_workspace
  * @param clientId     client OAuth2 (bỏ trống nếu module không bật privilege)
