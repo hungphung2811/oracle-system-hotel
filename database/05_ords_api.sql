@@ -276,6 +276,10 @@ END;
 -- Handler ghi trả {"id": ...} khi tạo mới, lỗi dạng {"error_code", "error_message"} với HTTP 400 như phần trên.
 -- Sửa hoặc xoá bản ghi không tồn tại: ORA-20020.
 DECLARE
+  -- Báo ORA-20020 khi lệnh UPDATE/DELETE ngay trước không chạm dòng nào.
+  c_not_found CONSTANT VARCHAR2(200) :=
+    CHR(10) || 'IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20020, ''Không tìm thấy bản ghi''); END IF;';
+
   -- Handler PL/SQL: bọc thân lệnh bằng khối bắt lỗi chung và khai báo tham số trả về.
   PROCEDURE write_handler(p_pattern VARCHAR2, p_method VARCHAR2, p_body VARCHAR2, p_returns_id BOOLEAN DEFAULT FALSE) IS
   BEGIN
@@ -320,9 +324,6 @@ DECLARE
       p_source         => p_query);
   END;
 
-  -- Báo ORA-20020 khi lệnh UPDATE/DELETE ngay trước không chạm dòng nào.
-  c_not_found CONSTANT VARCHAR2(200) :=
-    CHR(10) || 'IF SQL%ROWCOUNT = 0 THEN RAISE_APPLICATION_ERROR(-20020, ''Không tìm thấy bản ghi''); END IF;';
 BEGIN
   -- Loại phòng
   write_handler('room-types', 'POST', q'~
