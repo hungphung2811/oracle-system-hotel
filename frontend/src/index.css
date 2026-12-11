@@ -12,6 +12,8 @@
   --maint: #9aa0a3;
   --radius: 10px;
   --serif: 'Noto Serif', Cambria, 'Times New Roman', serif;
+  /* Màu dữ liệu biểu đồ, đã qua validate_palette (chroma, tương phản trên nền thẻ). */
+  --data: #008f7a;
   font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -103,3 +105,56 @@ td:nth-child(4) { white-space: nowrap; }
 
 .error { margin: 14px 0 0; padding: 10px 12px; background: #fbeae5; border: 1px solid #efc6bb; border-radius: 8px; color: #8a3523; font-size: .9rem; }
 .error code { background: #f3d2c8; }
+
+/* ===== Đăng nhập, tài khoản ===== */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login-card { width: 360px; }
+.login-card .brand-mark { margin-bottom: 14px; }
+.login-card h2 { margin-bottom: 2px; }
+.login-card > p { margin: 0 0 18px; }
+.login-card button { width: 100%; margin-top: 4px; }
+.account { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.account > span { margin-right: 6px; }
+.topbar { margin-bottom: 0; }
+
+.navbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 0 20px; }
+.tabs-label { align-self: center; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); padding: 0 6px 0 10px; }
+.admin-tabs { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+
+.backdrop { position: fixed; inset: 0; background: rgb(31 42 46 / .35); display: grid; place-items: center; padding: 20px; z-index: 10; }
+.dialog { width: 380px; }
+
+/* ===== CRUD ===== */
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.panel-head h2 { margin-bottom: 4px; }
+.ok { margin: 14px 0 0; padding: 10px 12px; background: var(--accent-soft); border-radius: 8px; color: var(--accent); font-size: .9rem; }
+label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: .9rem; }
+label.check input { width: auto; }
+label small { font-size: .75rem; }
+.subsection { margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.inline.two { grid-template-columns: 1fr auto; }
+.small { font-size: .82rem; margin: 0; }
+
+/* ===== Dashboard ===== */
+.dashboard { display: grid; gap: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.tile { display: grid; gap: 4px; padding: 16px 18px; }
+.tile > span { font-size: .82rem; }
+.tile strong { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.layout.even { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+
+.chart { position: relative; margin-top: 8px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 12px; }
+.chart .value { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.chart .bar { fill: var(--data); transition: opacity .15s; }
+.chart .bar.dim { opacity: .35; }
+.tooltip { position: absolute; transform: translate(-50%, calc(-100% - 10px)); background: var(--ink); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: .8rem; display: grid; gap: 2px; white-space: nowrap; pointer-events: none; }
+.tooltip .muted { color: #c9d0d2; }
+
+tbody.static tr { cursor: default; }
+tbody.static tr:hover { background: none; }
+.hbar { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+.hbar span { height: 12px; min-width: 2px; background: var(--data); border-radius: 0 4px 4px 0; }
+.hbar em { font-style: normal; font-size: .8rem; color: var(--ink); font-variant-numeric: tabular-nums; }

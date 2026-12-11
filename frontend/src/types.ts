@@ -27,3 +27,25 @@ export type Booking = {
   createdAt: string
   services: { serviceId: number; name: string; price: number; quantity: number }[] | null
 }
+
+export type Role = 'ADMIN' | 'RECEPTIONIST'
+
+export type Me = { id: number; username: string; fullName: string; role: Role }
+
+export type User = { id: number; username: string; fullName: string; role: Role; active: boolean; createdAt: string }
+
+export type Dashboard = {
+  summary: {
+    roomsTotal: number
+    roomsMaintenance: number
+    roomsOccupiedToday: number
+    arrivalsToday: number
+    departuresToday: number
+    bookingsBooked: number
+    bookingsCheckedIn: number
+    customersTotal: number
+    revenueThisMonth: number
+  }
+  revenue: { month: string; revenue: number; bookings: number }[]
+  roomTypes: { id: number; name: string; rooms: number; bookings: number; revenue: number }[]
+}

@@ -1,3 +1,5 @@
+import type { Role } from './types'
+
 const vnd = new Intl.NumberFormat('vi-VN')
 
 export const money = (n: number) => `${vnd.format(n)} đ`
@@ -20,3 +22,5 @@ export const STATUS_LABEL: Record<string, string> = {
   CHECKED_OUT: 'Đã trả phòng',
   CANCELLED: 'Đã huỷ',
 }
+
+export const ROLE_LABEL: Record<Role, string> = { ADMIN: 'Quản trị', RECEPTIONIST: 'Lễ tân' }
