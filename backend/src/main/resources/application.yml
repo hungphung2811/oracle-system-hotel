@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: hotel-backend
+  config:
+    # Đọc biến kết nối từ backend/.env nếu có (file này không commit).
+    import: optional:file:.env[.properties]
+
+# Dữ liệu nằm trên oracleapex.com, gọi qua REST API ORDS (database/04_ords_api.sql).
+ords:
+  base-url: ${ORDS_BASE_URL:}
+  client-id: ${ORDS_CLIENT_ID:}
+  client-secret: ${ORDS_CLIENT_SECRET:}
+
+server:
+  port: ${SERVER_PORT:8080}
