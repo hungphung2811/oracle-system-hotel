@@ -1,6 +1,6 @@
 package com.example.hotel.service;
 
-/** Thao tác đổi trạng thái booking. Handler ORDS bookings/:id/status ánh xạ sang bước chuyển của CHANGE_BOOKING_STATUS. */
+/** Thao tác đổi trạng thái booking. HotelStore.changeStatus ánh xạ sang bước chuyển của CHANGE_BOOKING_STATUS. */
 public enum BookingAction {
 
 	/** BOOKED sang CHECKED_IN. */

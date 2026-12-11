@@ -54,7 +54,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	AuthenticationManager authenticationManager(OrdsUserDetailsService users, PasswordEncoder encoder) {
+	AuthenticationManager authenticationManager(DbUserDetailsService users, PasswordEncoder encoder) {
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
 		provider.setPasswordEncoder(encoder);
 		return new ProviderManager(provider);

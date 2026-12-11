@@ -8,11 +8,11 @@ import com.example.hotel.admin.AdminStore;
 
 /** Đọc tài khoản từ bảng APP_USERS qua handler ORDS users/login/:username. */
 @Component
-public class OrdsUserDetailsService implements UserDetailsService {
+public class DbUserDetailsService implements UserDetailsService {
 
 	private final AdminStore store;
 
-	public OrdsUserDetailsService(AdminStore store) {
+	public DbUserDetailsService(AdminStore store) {
 		this.store = store;
 	}
 

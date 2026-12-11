@@ -1,11 +1,23 @@
 package com.example.hotel.web;
 
+import java.sql.SQLException;
+
 import org.springframework.http.HttpStatus;
 
 /** Ánh xạ lỗi RAISE_APPLICATION_ERROR (-20000..-20999) của procedure sang HTTP. */
 final class OracleErrors {
 
 	private OracleErrors() {
+	}
+
+	/** Tìm SQLException gốc trong chuỗi nguyên nhân của lỗi Spring JDBC; null nếu không có. */
+	static SQLException sqlException(Throwable e) {
+		for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof SQLException sql) {
+				return sql;
+			}
+		}
+		return null;
 	}
 
 	static boolean isApplicationError(int errorCode) {

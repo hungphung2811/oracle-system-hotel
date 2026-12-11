@@ -50,7 +50,7 @@ class SecurityTest {
 	private PasswordEncoder encoder;
 
 	@MockitoBean
-	private OrdsUserDetailsService users;
+	private DbUserDetailsService users;
 
 	@MockitoBean
 	private AdminStore adminStore;

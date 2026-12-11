@@ -45,12 +45,12 @@ public class AuthController {
 
 	private final AuthenticationManager authManager;
 	private final SecurityContextRepository contextRepository;
-	private final OrdsUserDetailsService users;
+	private final DbUserDetailsService users;
 	private final PasswordEncoder encoder;
 	private final AdminStore store;
 
 	public AuthController(AuthenticationManager authManager, SecurityContextRepository contextRepository,
-			OrdsUserDetailsService users, PasswordEncoder encoder, AdminStore store) {
+			DbUserDetailsService users, PasswordEncoder encoder, AdminStore store) {
 		this.authManager = authManager;
 		this.contextRepository = contextRepository;
 		this.users = users;

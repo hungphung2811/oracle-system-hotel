@@ -57,8 +57,8 @@ class AdminBootstrapTest {
 	}
 
 	@Test
-	void ordsLoiKhongLamHongKhoiDong() {
-		given(store.findLogin("quantri")).willThrow(new IllegalStateException("ORDS chưa sẵn sàng"));
+	void dbLoiKhongLamHongKhoiDong() {
+		given(store.findLogin("quantri")).willThrow(new IllegalStateException("DB chưa sẵn sàng"));
 
 		new AdminBootstrap(store, encoder, "quantri", "mot-mat-khau-dai").run(null);
 

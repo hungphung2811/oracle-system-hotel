@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app.jar app.jar
-# Kết nối ORDS truyền qua biến môi trường ORDS_BASE_URL, ORDS_CLIENT_ID, ORDS_CLIENT_SECRET.
+# Kết nối DB truyền qua biến môi trường DB_URL, DB_USERNAME, DB_PASSWORD.
 EXPOSE 8080
 USER 1000
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -50,7 +50,7 @@ public class AdminBootstrap implements ApplicationRunner {
 			store.createUser(new NewUser(username, "Quản trị viên", encoder.encode(password), Role.ADMIN.name(), "Y"));
 			log.info("Đã tạo tài khoản quản trị '{}'. Nên xoá BOOTSTRAP_ADMIN_PASSWORD khỏi file env.", username);
 		} catch (RuntimeException e) {
-			// ORDS chưa sẵn sàng không được làm hỏng việc khởi động; lần chạy sau sẽ thử lại.
+			// DB chưa sẵn sàng không được làm hỏng việc khởi động; lần chạy sau sẽ thử lại.
 			log.warn("Không tạo được tài khoản quản trị '{}': {}", username, e.getMessage());
 		}
 	}

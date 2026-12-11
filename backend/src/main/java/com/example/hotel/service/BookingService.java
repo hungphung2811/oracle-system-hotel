@@ -11,7 +11,7 @@ import com.example.hotel.web.Dtos.RoomDto;
 
 import lombok.RequiredArgsConstructor;
 
-/** Mỗi thao tác ghi là một lời gọi ORDS; ORDS tự commit khi handler chạy xong không lỗi. */
+/** Mỗi thao tác ghi là một lời gọi procedure riêng, tự commit khi xong không lỗi. */
 @Service
 @RequiredArgsConstructor
 public class BookingService {
