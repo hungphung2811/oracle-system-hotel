@@ -1,50 +1,41 @@
 # Lễ tân khách sạn: Spring Boot + React trên Oracle
 
-Monorepo minh hoạ hệ thống đặt phòng khách sạn, dữ liệu nằm trong workspace APEX trên [oracleapex.com](https://oracleapex.com). Nghiệp vụ chính (đặt phòng, đổi trạng thái, thêm dịch vụ) nằm trong procedure PL/SQL. oracleapex.com không mở cổng JDBC, nên backend gọi REST API ORDS do `database/05_ords_api.sql` tạo, rồi đưa lỗi `ORA-200xx` lên giao diện. Người dùng đăng nhập theo hai vai trò: lễ tân dùng màn hình nghiệp vụ, quản trị có thêm trang quản trị (dashboard, danh mục, tài khoản).
+Monorepo minh hoạ hệ thống đặt phòng khách sạn trên Oracle Database. Nghiệp vụ chính (đặt phòng, đổi trạng thái, thêm dịch vụ) nằm trong procedure PL/SQL; backend nối Oracle bằng JDBC rồi đưa lỗi `ORA-200xx` lên giao diện. Người dùng đăng nhập theo hai vai trò: lễ tân dùng màn hình nghiệp vụ, quản trị có thêm trang quản trị (dashboard, danh mục, tài khoản).
 
 | Thư mục | Nội dung |
 |---|---|
-| `database/` | Script tạo bảng, procedure, dữ liệu mẫu và REST API ORDS |
+| `database/` | Script tạo bảng, procedure, dữ liệu mẫu; `docker/` có script khởi tạo cho container Oracle |
 | `backend/` | REST API Spring Boot 4.2, Java 25, Maven Wrapper |
 | `frontend/` | Giao diện React 19 + Vite + TypeScript |
 | `.github/workflows/` | Build và đẩy Docker image lên GitHub Packages (`ghcr.io`) |
 
-## Chuẩn bị cơ sở dữ liệu trên oracleapex.com
+## Cơ sở dữ liệu
 
-Đăng nhập workspace, vào **SQL Workshop > SQL Scripts**, tải lên và chạy lần lượt:
+Cách nhanh nhất là để Docker dựng Oracle (xem phần *Chạy bằng Docker*): container tự tạo user `hotel_admin` và chạy `database/01..04`. Muốn có riêng một Oracle để phát triển, chạy:
+
+```
+docker run -d --name hotel-oracle -p 1521:1521 \
+  -e ORACLE_PASSWORD=<mật khẩu> -e APP_USER=hotel_admin -e APP_USER_PASSWORD=<mật khẩu> \
+  -v "$PWD/database:/hotel-sql:ro" \
+  -v "$PWD/database/docker/init-hotel.sh:/container-entrypoint-initdb.d/init-hotel.sh:ro" \
+  gvenzl/oracle-free:23-slim
+```
+
+Lần đầu mất vài phút; đợi dòng `DATABASE IS READY TO USE!` trong `docker logs`. Mật khẩu chỉ đặt được lần tạo volume đầu tiên.
+
+Tự cài Oracle ở nơi khác thì chạy lần lượt bằng user sở hữu schema (`00_tao_user.sql` tạo user `hotel_admin`, hỏi mật khẩu lúc chạy):
 
 | Script | Nội dung |
 |---|---|
+| `database/00_tao_user.sql` | Tạo user `hotel_admin` (chạy bằng SYS) |
 | `database/01_schema.sql` | Bảng |
 | `database/02_procedures.sql` | Procedure nghiệp vụ |
 | `database/03_du_lieu_mau.sql` | Dữ liệu mẫu |
 | `database/04_admin.sql` | Bảng tài khoản `app_users` (không có tài khoản sẵn) |
-| `database/05_ords_api.sql` | REST API ORDS (module `hotel`), privilege và client OAuth2 |
-
-Bỏ qua `00_tao_user.sql`: script này chỉ dùng cho Oracle tự cài, workspace APEX đã có sẵn schema.
-
-Trước khi chạy `05`, mở **SQL Workshop > RESTful Services**. Nếu schema chưa bật REST thì bấm **Register Schema with ORDS**. Ghi lại URL gốc của schema, dạng `https://oracleapex.com/ords/<schema-alias>`.
-
-Câu `SELECT` cuối của `05` in ra `client_id` và `client_secret`. Điền chúng cùng URL gốc vào file env:
-
-```
-ORDS_BASE_URL=https://oracleapex.com/ords/<schema-alias>
-ORDS_CLIENT_ID=...
-ORDS_CLIENT_SECRET=...
-```
-
-Đã chạy `05` từ trước? Chạy lại cả file sau khi chạy `04`: khối đầu định nghĩa lại module nên các handler quản trị ở khối sau mới được thêm vào. Khối tạo client OAuth2 sẽ báo trùng tên, bỏ qua được.
-
-Thử API bằng tay:
-
-```
-TOKEN=$(curl -s -u "$ORDS_CLIENT_ID:$ORDS_CLIENT_SECRET" -d grant_type=client_credentials "$ORDS_BASE_URL/oauth/token" | jq -r .access_token)
-curl -H "Authorization: Bearer $TOKEN" "$ORDS_BASE_URL/hotel/room-types"
-```
 
 ## Chạy khi phát triển
 
-Backend (cổng 8080). Sao chép `backend/.env.example` thành `backend/.env` rồi điền ba biến `ORDS_*`:
+Backend (cổng 8080). Sao chép `backend/.env.example` thành `backend/.env`, điền `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` cho khớp Oracle ở trên:
 
 ```
 cd backend
@@ -97,15 +88,22 @@ Trang quản trị gồm:
 
 Xoá bản ghi đang được dùng (loại phòng còn phòng, phòng hoặc khách đã có booking) bị Oracle chặn bằng khoá ngoại, giao diện báo `ORA-02292`.
 
-## Chạy bằng Docker
+## Chạy bằng Docker (cả Oracle)
 
-Sao chép `.env.example` ở thư mục gốc thành `.env` rồi điền ba biến `ORDS_*`.
+Sao chép `.env.example` ở thư mục gốc thành `.env`, đặt `DB_PASSWORD` và hai biến `BOOTSTRAP_ADMIN_*`.
 
 ```
 docker compose up --build
 ```
 
-Mở `http://localhost:8081`.
+Compose chạy ba service: `db` (Oracle Free), `backend`, `frontend`. Lần đầu `db` mất vài phút dựng schema từ `database/01..04`; backend chờ `db` khoẻ rồi mới khởi động. Dữ liệu nằm trong volume `oracle-data`, chạy lại không mất. Mở `http://localhost:8081`. Chỉ frontend mở cổng ra ngoài.
+
+### Triển khai lên VPS
+
+- Cấu hình tối thiểu 4 GB RAM, 2 vCPU, 15 GB đĩa trống, kiến trúc x86_64. Cài Docker và Compose plugin.
+- Sao chép repo (hoặc chỉ `docker-compose.yml`, thư mục `database/` và `.env`), đặt `DB_PASSWORD` mạnh trong `.env`, rồi `docker compose up -d --build`.
+- Đặt HTTPS bằng reverse proxy ở phía trước (Caddy hoặc nginx với Let's Encrypt) trỏ vào cổng `WEB_PORT`. Không mở cổng 1521 ra internet.
+- Sao lưu volume `oracle-data` định kỳ, ví dụ `docker run --rm -v oracle-system-be_oracle-data:/d -v "$PWD":/b alpine tar czf /b/oracle-data.tgz -C /d .` khi đã `docker compose stop db`.
 
 ## Đẩy lên GitHub Packages
 
@@ -135,7 +133,7 @@ IMAGE_PREFIX=ghcr.io/<owner> docker compose up
 |---|---|---|
 | GET | `/api/rooms?checkIn=&checkOut=` | Có `available` khi truyền khoảng ngày |
 | GET | `/api/room-types`, `/api/services` | Danh mục |
-| GET, POST | `/api/customers` | Thêm khách bằng `INSERT` trong handler ORDS |
+| GET, POST | `/api/customers` | Thêm khách bằng `INSERT` |
 | GET | `/api/bookings`, `/api/bookings/{id}` | Chi tiết có danh sách dịch vụ |
 | POST | `/api/bookings` | Gọi `BOOK_ROOM` |
 | POST | `/api/bookings/{id}/check-in`, `/check-out`, `/cancel` | Gọi `CHANGE_BOOKING_STATUS` |
