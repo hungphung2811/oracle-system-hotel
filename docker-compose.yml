@@ -1,18 +1,43 @@
-# Chạy cả hệ thống bằng image. Dữ liệu nằm trên oracleapex.com, backend gọi qua REST API ORDS
-# (database/05_ords_api.sql), nên không cần Oracle chạy ở máy.
+# Chạy cả hệ thống (Oracle + backend + frontend) trên một máy hoặc VPS.
 #
 #   docker compose up --build          # build image từ mã nguồn
 #   IMAGE_PREFIX=ghcr.io/<owner> docker compose pull && docker compose up   # dùng image trên GitHub Packages
+#
+# Lần đầu, container Oracle tự dựng schema từ database/01..04 (database/docker/init-hotel.sh) và mất vài
+# phút. Dữ liệu nằm trong volume oracle-data nên chạy lại không mất; chỉ nên xoá volume khi muốn dựng lại từ đầu.
+# Chỉ frontend mở cổng ra ngoài; DB và backend nằm trong mạng nội bộ của compose.
 services:
+  db:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: ${DB_PASSWORD:?Đặt DB_PASSWORD trong .env ở thư mục gốc}
+      APP_USER: hotel_admin
+      APP_USER_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./database:/hotel-sql:ro
+      - ./database/docker/init-hotel.sh:/container-entrypoint-initdb.d/init-hotel.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
   backend:
     image: ${IMAGE_PREFIX:-local}/hotel-backend:${IMAGE_TAG:-latest}
     build: ./backend
     environment:
-      ORDS_BASE_URL: ${ORDS_BASE_URL:?Đặt ORDS_BASE_URL trong .env ở thư mục gốc}
-      ORDS_CLIENT_ID: ${ORDS_CLIENT_ID:-}
-      ORDS_CLIENT_SECRET: ${ORDS_CLIENT_SECRET:-}
+      DB_URL: jdbc:oracle:thin:@//db:1521/FREEPDB1
+      DB_USERNAME: hotel_admin
+      DB_PASSWORD: ${DB_PASSWORD}
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
   frontend:
     image: ${IMAGE_PREFIX:-local}/hotel-frontend:${IMAGE_TAG:-latest}
@@ -21,3 +46,7 @@ services:
       - "${WEB_PORT:-8081}:80"
     depends_on:
       - backend
+    restart: unless-stopped
+
+volumes:
+  oracle-data:
