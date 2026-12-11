@@ -1,5 +1,5 @@
 -- Tạo user sở hữu schema khách sạn. Chạy bằng SYS hoặc user có quyền DBA (SQL*Plus / SQLcl).
--- Chỉ dùng cho Oracle tự cài; workspace APEX trên oracleapex.com đã có sẵn schema.
+-- Chỉ dùng khi tự cài Oracle. Container trong docker-compose.yml không cần file này: image tự tạo hotel_admin.
 -- Mật khẩu nhập lúc chạy, không lưu trong repo.
 ALTER SESSION SET CONTAINER = FREEPDB1;
 
