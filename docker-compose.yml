@@ -1,5 +1,5 @@
 # Chạy cả hệ thống bằng image. Dữ liệu nằm trên oracleapex.com, backend gọi qua REST API ORDS
-# (database/04_ords_api.sql), nên không cần Oracle chạy ở máy.
+# (database/05_ords_api.sql), nên không cần Oracle chạy ở máy.
 #
 #   docker compose up --build          # build image từ mã nguồn
 #   IMAGE_PREFIX=ghcr.io/<owner> docker compose pull && docker compose up   # dùng image trên GitHub Packages
@@ -11,6 +11,8 @@ services:
       ORDS_BASE_URL: ${ORDS_BASE_URL:?Đặt ORDS_BASE_URL trong .env ở thư mục gốc}
       ORDS_CLIENT_ID: ${ORDS_CLIENT_ID:-}
       ORDS_CLIENT_SECRET: ${ORDS_CLIENT_SECRET:-}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
 
   frontend:
     image: ${IMAGE_PREFIX:-local}/hotel-frontend:${IMAGE_TAG:-latest}
