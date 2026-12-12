@@ -14,12 +14,10 @@ Monorepo minh hoạ hệ thống đặt phòng khách sạn trên Oracle Databas
 Cách nhanh nhất là để Docker dựng Oracle (xem phần *Chạy bằng Docker*): container tự tạo user `hotel_admin` và chạy `database/01..04`. Muốn có riêng một Oracle để phát triển, chạy:
 
 ```
-docker run -d --name hotel-oracle -p 1521:1521 \
-  -e ORACLE_PASSWORD=<mật khẩu> -e APP_USER=hotel_admin -e APP_USER_PASSWORD=<mật khẩu> \
-  -v "$PWD/database:/hotel-sql:ro" \
-  -v "$PWD/database/docker/init-hotel.sh:/container-entrypoint-initdb.d/init-hotel.sh:ro" \
-  gvenzl/oracle-free:23-slim
+docker run -d --name hotel-oracle -p 1521:1521 -e ORACLE_PASSWORD=<mật khẩu> -e APP_USER=hotel_admin -e APP_USER_PASSWORD=<mật khẩu> -v "${PWD}/database:/hotel-sql:ro" -v "${PWD}/database/docker/init-hotel.sh:/container-entrypoint-initdb.d/init-hotel.sh:ro" gvenzl/oracle-free:23-slim
 ```
+
+Lệnh viết trên một dòng để chạy được cả trong PowerShell lẫn bash, ở thư mục gốc của repo. Oracle trong `docker-compose.yml` không mở cổng ra máy chủ, nên chạy backend ngoài Docker cần container riêng này.
 
 Lần đầu mất vài phút; đợi dòng `DATABASE IS READY TO USE!` trong `docker logs`. Mật khẩu chỉ đặt được lần tạo volume đầu tiên.
 
@@ -34,6 +32,8 @@ Tự cài Oracle ở nơi khác thì chạy lần lượt bằng user sở hữu
 | `database/04_admin.sql` | Bảng tài khoản `app_users` (không có tài khoản sẵn) |
 
 ## Chạy khi phát triển
+
+Trên PowerShell hoặc cmd, gọi `.\mvnw.cmd` thay cho `./mvnw`.
 
 Backend (cổng 8080). Sao chép `backend/.env.example` thành `backend/.env`, điền `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` cho khớp Oracle ở trên:
 
@@ -53,8 +53,11 @@ npm run dev
 Kiểm tra:
 
 ```
-cd backend && ./mvnw test
-cd frontend && npm run lint && npm run build
+cd backend
+./mvnw test
+cd ../frontend
+npm run lint
+npm run build
 ```
 
 ## Đăng nhập và phân quyền
@@ -90,13 +93,24 @@ Xoá bản ghi đang được dùng (loại phòng còn phòng, phòng hoặc kh
 
 ## Chạy bằng Docker (cả Oracle)
 
-Sao chép `.env.example` ở thư mục gốc thành `.env`, đặt `DB_PASSWORD` và hai biến `BOOTSTRAP_ADMIN_*`.
+Sao chép `.env.example` ở thư mục gốc thành `.env`, đặt `DB_PASSWORD` và hai biến `BOOTSTRAP_ADMIN_*`. Compose chỉ đọc file `.env` này, không đọc `backend/.env`.
 
 ```
-docker compose up --build
+docker compose up -d --build
 ```
 
-Compose chạy ba service: `db` (Oracle Free), `backend`, `frontend`. Lần đầu `db` mất vài phút dựng schema từ `database/01..04`; backend chờ `db` khoẻ rồi mới khởi động. Dữ liệu nằm trong volume `oracle-data`, chạy lại không mất. Mở `http://localhost:8081`. Chỉ frontend mở cổng ra ngoài.
+Compose chạy ba service: `db` (Oracle Free), `backend`, `frontend`. Lần đầu `db` mất vài phút dựng schema từ `database/01..04`; backend chờ `db` khoẻ rồi mới khởi động. Mở `http://localhost:8081` (đổi bằng `WEB_PORT`), đăng nhập bằng tài khoản ở `BOOTSTRAP_ADMIN_*`. Chỉ frontend mở cổng ra ngoài.
+
+| Việc | Lệnh (chạy ở thư mục gốc) |
+|---|---|
+| Xem trạng thái | `docker compose ps` |
+| Xem log | `docker compose logs -f backend` |
+| Chạy lại, giữ dữ liệu | `docker compose restart` |
+| Build lại sau khi sửa code | `docker compose up -d --build` |
+| Dừng, giữ dữ liệu | `docker compose down` |
+| Xoá hết và dựng lại từ đầu | `docker compose down -v` rồi `docker compose up -d --build` |
+
+Dữ liệu nằm trong volume `oracle-data`. `down -v` xoá volume, mất toàn bộ booking và tài khoản. Đổi `DB_PASSWORD` hay `BOOTSTRAP_ADMIN_PASSWORD` sau lần đầu không đổi mật khẩu đã lưu.
 
 ### Triển khai lên VPS
 
@@ -124,7 +138,15 @@ Dùng image đã đẩy thay vì build tại chỗ:
 
 ```
 IMAGE_PREFIX=ghcr.io/<owner> docker compose pull
-IMAGE_PREFIX=ghcr.io/<owner> docker compose up
+IMAGE_PREFIX=ghcr.io/<owner> docker compose up -d
+```
+
+Trên PowerShell, đặt biến trước rồi chạy:
+
+```
+$env:IMAGE_PREFIX = "ghcr.io/<owner>"
+docker compose pull
+docker compose up -d
 ```
 
 ## API

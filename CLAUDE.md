@@ -8,7 +8,7 @@ Monorepo minh hoạ đặt phòng khách sạn trên Oracle: `backend/` (Spring 
 
 ## Lệnh
 
-Backend (chạy trong `backend/`; trên Windows dùng `mvnw.cmd` nếu không ở Git Bash):
+Backend (chạy trong `backend/`; trên PowerShell/cmd dùng `.\mvnw.cmd` thay `./mvnw`):
 
 ```
 ./mvnw spring-boot:run                     # cần DB_URL, DB_USERNAME, DB_PASSWORD trong backend/.env
@@ -25,7 +25,7 @@ npm run lint     # oxlint
 npm run build    # tsc -b rồi vite build
 ```
 
-Cả hệ thống: `docker compose up --build` ở thư mục gốc (cần `.env` gốc có `DB_PASSWORD`; compose chạy cả Oracle, web ở cổng 8081).
+Cả hệ thống: `docker compose up -d --build` ở thư mục gốc (cần `.env` gốc có `DB_PASSWORD` và `BOOTSTRAP_ADMIN_*`; compose không đọc `backend/.env`; web ở cổng 8081). Dừng bằng `docker compose down`; thêm `-v` sẽ xoá dữ liệu Oracle. Oracle của compose không mở cổng ra máy chủ, nên chạy backend ngoài Docker cần một container Oracle riêng (xem README).
 
 ## Kiến trúc
 
